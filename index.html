@@ -67,7 +67,7 @@
   h1 em{font-style:italic;color:var(--sage)}
   .lead{margin-top:22px;color:var(--text2);font-size:clamp(15.5px,1.5vw,18px);max-width:38ch}
   .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:start}
-  .form-wrap{background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:28px}
+  .form-wrap{background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:26px 26px 22px}
   .form-wrap.bare{background:transparent;border:0;padding:0}
   @media(max-width:420px){.form-wrap{padding:20px 16px}}
   .form-wrap .done{border:0;background:transparent;padding:0}
@@ -84,16 +84,23 @@
   .quiet{font-size:14px;color:var(--text2);border-bottom:1px solid var(--line);padding-bottom:2px}
   .quiet:hover{color:var(--text);border-color:var(--text)}
   @media(max-width:820px){
-    .hero{padding:92px 0 0}
-    .hero-grid{grid-template-columns:1fr;gap:26px}
+    .hero{padding:78px 0 0}
+    .hero-grid{grid-template-columns:1fr;gap:20px}
     .lead{max-width:46ch}
-    .btns{margin-top:20px}
+    .btns{margin-top:14px}
     .hero-note{display:none}
-    .hero h1{font-size:clamp(29px,7.4vw,40px)}
-    .hero .lead{margin-top:16px;font-size:16px}
-    .form-wrap{padding:22px 18px}
+    .eyebrow{margin-bottom:12px;font-size:11px}
+    .hero h1{font-size:clamp(27px,6.8vw,36px)}
+    .hero .lead{margin-top:14px;font-size:15.5px;line-height:1.6}
+    .form-wrap{padding:20px 16px 16px}
     .form-wrap .form-title{font-size:18px}
-    .form-wrap .form-sub{margin-bottom:14px}
+    .form-wrap .form-sub{margin-bottom:12px;font-size:13px}
+    .f{margin-bottom:13px}
+    .f label{font-size:11px;margin-bottom:4px;letter-spacing:.1em}
+    .f input,.f select{font-size:15.5px;padding:7px 0 8px}
+    .consent{margin:6px 0 14px;font-size:12px}
+    .form-actions .btn{width:100%;justify-content:center}
+    .hint{display:none}
   }
 
   /* секции */
@@ -180,8 +187,15 @@
   .faq details[open] summary i:after{opacity:0}
   .faq .ans{padding:0 0 22px;color:var(--text2);font-size:15.5px;max-width:60ch}
 
+  /* финальный блок с контактами */
+  .finish{background:var(--bg2);border-top:1px solid var(--line);padding:64px 0}
+  .finish-grid{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}
+  .finish-links{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+  .finish-links .tel{font-size:16px;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:2px}
+  .finish-links .tel:hover{color:var(--text);border-color:var(--text)}
+  @media(max-width:820px){.finish{padding:48px 0}.finish-grid{grid-template-columns:1fr;gap:24px}}
+
   /* форма */
-  .form-sec{background:var(--bg2);border-top:1px solid var(--line)}
   .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
   h2 em{font-style:italic;color:var(--sage)}
   .contacts{margin-top:26px;display:flex;flex-direction:column;gap:8px;font-size:15px;color:var(--text2)}
@@ -266,21 +280,48 @@
 
       <div class="form-wrap rv">
         <div class="form-title">Оставить заявку</div>
-        <div class="form-sub">Три поля — остальное обсудим в переписке.</div>
+        <div class="form-sub">Шесть полей — и мы начнём подбор.</div>
         <form class="lead-form" novalidate>
           <div class="hp"><input type="text" data-f="company" tabindex="-1" autocomplete="off"></div>
-          <div class="f"><label for="h-name">Имя</label>
-            <input type="text" id="h-name" data-f="name" placeholder="Как к вам обращаться" autocomplete="name"></div>
-          <div class="f"><label for="h-contact">Телефон или Telegram</label>
-            <input type="text" id="h-contact" data-f="contact" placeholder="+7 … или @nickname" autocomplete="tel"></div>
-          <div class="f"><label for="h-city">Город</label>
-            <input type="text" id="h-city" data-f="city" placeholder="Москва" autocomplete="address-level2"></div>
+          <div class="two">
+            <div class="f"><label for="h-name">Имя</label>
+              <input type="text" id="h-name" data-f="name" placeholder="Как к вам обращаться" autocomplete="name"></div>
+            <div class="f"><label for="h-contact">Телефон или Telegram</label>
+              <input type="text" id="h-contact" data-f="contact" placeholder="+7 … или @nickname" autocomplete="tel"></div>
+          </div>
+          <div class="two">
+            <div class="f"><label for="h-city">Город получения</label>
+              <input type="text" id="h-city" data-f="city" placeholder="Москва" autocomplete="address-level2"></div>
+            <div class="f"><label for="h-model">Какое авто и модель</label>
+              <input type="text" id="h-model" data-f="model" placeholder="Octavia 1.4, автомат, 2019"></div>
+          </div>
+          <div class="two">
+            <div class="f"><label for="h-budget">Бюджет</label>
+              <select id="h-budget" data-f="budget">
+                <option>до 1,5 млн ₽</option>
+                <option selected>1,5–2 млн ₽</option>
+                <option>2–2,5 млн ₽</option>
+                <option>2,5–3 млн ₽</option>
+                <option>более 3 млн ₽</option>
+                <option>пока не определился</option>
+              </select>
+            </div>
+            <div class="f"><label for="h-when">Когда планируете</label>
+              <select id="h-when" data-f="when">
+                <option>в этом месяце</option>
+                <option selected>1–2 месяца</option>
+                <option>через 3+ месяца</option>
+                <option>пока изучаю</option>
+              </select>
+            </div>
+          </div>
           <label class="consent"><input type="checkbox" data-f="consent">
-            <span>Согласен на обработку персональных данных.</span></label>
+            <span>Согласен на обработку персональных данных для связи по заявке.</span></label>
           <div class="form-actions">
-            <button class="btn" type="submit">Отправить
+            <button class="btn" type="submit">Отправить заявку
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
             </button>
+            <span class="hint">Ответим в течение дня</span>
           </div>
         </form>
         <div class="done" style="display:none"></div>
@@ -378,48 +419,15 @@
     </div>
   </section>
 
-  <section class="form-sec" id="form">
-    <div class="wrap form-grid">
+  <section class="finish" id="finish">
+    <div class="wrap finish-grid">
       <div class="rv">
-        <h2>Или напишите <em>сразу здесь</em></h2>
-        <p class="sub">Можно указать модель и бюджет — подберём точнее с первого раза.</p>
-        <div class="contacts">
-          <a href="https://t.me/avtorb_zayavka_bot?start=site" target="_blank" rel="noopener">Telegram: @avtorb_zayavka_bot</a>
-          <a href="tel:+79777666121">Телефон: +7 977 766-61-21</a>
-        </div>
+        <h2>Не хотите заполнять форму?</h2>
+        <p class="sub">Напишите в Telegram или позвоните — спросим то же самое в переписке.</p>
       </div>
-
-      <div class="form-wrap bare rv">
-        <form class="lead-form" novalidate>
-          <div class="hp"><input type="text" data-f="company" tabindex="-1" autocomplete="off"></div>
-          <div class="two">
-            <div class="f"><label for="f-name">Имя</label><input type="text" id="f-name" data-f="name" placeholder="Как к вам обращаться" autocomplete="name"></div>
-            <div class="f"><label for="f-contact">Телефон или Telegram</label><input type="text" id="f-contact" data-f="contact" placeholder="+7 … или @nickname" autocomplete="tel"></div>
-          </div>
-          <div class="two">
-            <div class="f"><label for="f-city">Город</label><input type="text" id="f-city" data-f="city" placeholder="Москва" autocomplete="address-level2"></div>
-            <div class="f"><label for="f-model">Что ищете</label><input type="text" id="f-model" data-f="model" placeholder="Octavia 1.4, автомат"></div>
-          </div>
-          <div class="f"><label for="f-budget">Бюджет</label>
-            <select id="f-budget" data-f="budget">
-              <option>до 1,5 млн ₽</option>
-              <option selected>1,5–2 млн ₽</option>
-              <option>2–2,5 млн ₽</option>
-              <option>2,5–3 млн ₽</option>
-              <option>более 3 млн ₽</option>
-              <option>пока не определился</option>
-            </select>
-          </div>
-          <label class="consent"><input type="checkbox" data-f="consent">
-            <span>Согласен на обработку персональных данных для связи по заявке.</span></label>
-          <div class="form-actions">
-            <button class="btn" type="submit">Отправить
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-            </button>
-            <span class="hint">Без рассылок и звонков</span>
-          </div>
-        </form>
-        <div class="done" style="display:none"></div>
+      <div class="finish-links rv">
+        <a class="btn" href="https://t.me/avtorb_zayavka_bot?start=site" target="_blank" rel="noopener">Telegram: @avtorb_zayavka_bot</a>
+        <a class="tel" href="tel:+79777666121">+7 977 766-61-21</a>
       </div>
     </div>
   </section>
@@ -482,7 +490,8 @@
       return "Заявка: авто из Беларуси\nИмя: " + field(form, "name") +
         "\nКонтакт: " + field(form, "contact") + "\nГород: " + field(form, "city") +
         "\nЧто ищет: " + (field(form, "model") || "не указано") +
-        "\nБюджет: " + (field(form, "budget") || "не указан");
+        "\nБюджет: " + (field(form, "budget") || "не указан") +
+        "\nСрок: " + (field(form, "when") || "не указан");
     };
 
     function showDone(title, msg, copy) {
@@ -540,7 +549,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: field(form, "name"), contact: field(form, "contact"), city: field(form, "city"),
-          model: field(form, "model"), budget: field(form, "budget"), when: "",
+          model: field(form, "model"), budget: field(form, "budget"), when: field(form, "when"),
           company: field(form, "company"), page: location.href
         }),
         signal: ctrl.signal
@@ -563,5 +572,5 @@
   });
 })();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dfd63edeebd20f',t:'MTc5Nzk0OTk1Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dfd63edeebd20f',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

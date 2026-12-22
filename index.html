@@ -91,10 +91,29 @@
     .form-card{position:static}
     .facts{grid-template-columns:1fr 1fr}
     section{padding:42px 0}
-    .mobile-cta{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;padding:10px 14px;
-      background:rgba(11,15,20,.95);border-top:1px solid var(--line);gap:9px}
+    .mobile-cta{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;
+      padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+      background:rgba(11,15,20,.96);border-top:1px solid var(--line);gap:9px}
     .mobile-cta .btn{flex:1;font-size:14px;padding:12px 10px}
-    body{padding-bottom:70px}
+    /* запас под нижнюю кнопку: иначе она накрывает текст */
+    body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+    footer{padding-bottom:24px}
+  }
+  @media(max-width:480px){
+    /* шапка в одну строку — она занимала четверть экрана */
+    .wrap{padding:0 16px}
+    .nav{height:54px;gap:10px}
+    .logo{font-size:13.5px;gap:8px;line-height:1.2}
+    .logo-mark{width:28px;height:28px;font-size:13px;border-radius:8px}
+    .nav .btn{font-size:12.5px;padding:9px 12px;border-radius:9px}
+    .kicker{font-size:11px;padding:5px 10px;letter-spacing:.06em}
+    h1{letter-spacing:-.5px}
+    .hero{padding:34px 0 30px}
+    .facts{gap:10px}
+    footer{font-size:12px}
+    /* телефон в подвале не должен рваться на две строки */
+    #contactLine b{white-space:nowrap}
+    .hide-sm{display:none}
   }
 </style>
 </head>
@@ -102,7 +121,7 @@
 
 <header>
   <div class="wrap nav">
-    <div class="logo"><span class="logo-mark">Б</span><span>Авто из Беларуси <span class="gold">под заказ</span></span></div>
+    <div class="logo"><span class="logo-mark">Б</span><span>Авто из Беларуси <span class="gold hide-sm">под заказ</span></span></div>
     <a class="btn btn-gold" href="#form">Оставить заявку</a>
   </div>
 </header>
@@ -182,7 +201,7 @@
         <p class="disc">Нажимая кнопку, вы соглашаетесь на обработку персональных данных.</p>
       </form>
       <div class="success" id="success">
-        <b>Заявка собрана ✅</b>
+        <b id="successTitle">Заявка принята ✅</b>
         <span id="successText"></span>
         <br>
         <button class="btn btn-ghost" type="button" id="copyBtn" style="margin-top:10px;padding:8px 14px;font-size:13px">Скопировать заявку</button>
@@ -262,10 +281,10 @@ const CONFIG = {
   leadUrl: "https://avtorb-bot.onrender.com/lead"  // сюда сайт отправляет заявку
 };
 document.getElementById("contactLine").innerHTML =
-  'Telegram: <b><a href="https://t.me/' + CONFIG.botUser + '?start=site" target="_blank" rel="noopener" ' +
-  'style="color:inherit;text-decoration:underline">@' + CONFIG.botUser + '</a></b>' +
-  ' · Телефон: <b><a href="tel:' + CONFIG.phone.replace(/[^+\d]/g, "") + '" ' +
-  'style="color:inherit;text-decoration:none">' + CONFIG.phone + '</a></b>';
+  'Telegram: <b style="white-space:nowrap"><a href="https://t.me/' + CONFIG.botUser + '?start=site" ' +
+  'target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">@' + CONFIG.botUser + '</a></b>' +
+  ' · Телефон: <b style="white-space:nowrap"><a href="tel:' + CONFIG.phone.replace(/[^+\d]/g, "") + '" ' +
+  'style="color:inherit;text-decoration:none">' + CONFIG.phone.replace(/ /g, "&nbsp;").replace(/-/g, "&#8209;") + '</a></b>';
 
 document.getElementById("leadForm").addEventListener("submit", function (e) {
   e.preventDefault();
@@ -309,6 +328,7 @@ document.getElementById("leadForm").addEventListener("submit", function (e) {
   function fallback() {
     btn.disabled = false;
     btn.textContent = oldLabel;
+    document.getElementById("successTitle").textContent = "Нужен один шаг в Telegram";
     document.getElementById("successText").innerHTML =
       "Сервер не ответил с первого раза — откроем Telegram: нажмите «Запустить» и ответьте " +
       "на пять коротких вопросов. Если чат не открылся, нажмите «Скопировать заявку».";
@@ -342,9 +362,11 @@ document.getElementById("leadForm").addEventListener("submit", function (e) {
       if (!res || !res.ok) throw new Error("bad response");
       btn.disabled = false;
       btn.textContent = oldLabel;
-      document.getElementById("successText").innerHTML =
-        "Заявка <b>уже у нас</b>" + (res.id ? " · " + res.id : "") +
-        ". Свяжемся по указанному контакту в течение дня. Ничего больше заполнять не нужно.";
+      document.getElementById("successTitle").textContent = "Заявка принята ✅";
+      document.getElementById("successText").textContent =
+        (res.id ? "Заявка " + res.id + " " : "Заявка ") +
+        "уже у нас. Свяжемся по указанному контакту в течение дня — " +
+        "ничего больше заполнять не нужно.";
       document.getElementById("success").style.display = "block";
       document.getElementById("leadForm").style.display = "none";
       copied();

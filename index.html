@@ -132,8 +132,12 @@
 
     <div class="form-card" id="form">
       <h3>Заявка на подбор</h3>
-      <div class="sub">Оставьте контакт — свяжемся и пришлём варианты.<br>Или сразу напишите в личку — ответим в течение дня.</div>
+      <div class="sub">Оставьте контакт — заявка сразу уходит нам, отвечаем в течение дня.</div>
       <form id="leadForm" novalidate>
+        <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+          <label>Не заполняйте это поле</label>
+          <input type="text" id="f-company" tabindex="-1" autocomplete="off">
+        </div>
         <div class="field">
           <label>Как к вам обращаться</label>
           <input type="text" id="f-name" placeholder="Имя" required>
@@ -255,7 +259,7 @@ const CONFIG = {
   botUser: "avtorb_zayavka_bot",  // заявка уходит в бота, источник — site
   tgUser: "limadhatahtaj",        // запасной вариант, если бот не откроется
   phone: "+7 977 766-61-21",
-  webhookUrl: ""                  // не нужно, заявки принимает бот
+  leadUrl: "https://avtorb-bot.onrender.com/lead"  // сюда сайт отправляет заявку
 };
 document.getElementById("contactLine").innerHTML =
   'Telegram: <b><a href="https://t.me/' + CONFIG.botUser + '?start=site" target="_blank" rel="noopener" ' +
@@ -275,46 +279,78 @@ document.getElementById("leadForm").addEventListener("submit", function (e) {
     alert("Нужно согласие на обработку данных.");
     return;
   }
+
+  const payload = {
+    name: name,
+    contact: contact,
+    city: city,
+    model: val("f-model"),
+    budget: val("f-budget"),
+    when: val("f-when"),
+    company: val("f-company"),
+    page: location.href
+  };
+
   const text =
     "Заявка: авто из Беларуси\n" +
     "Имя: " + name + "\n" +
     "Контакт: " + contact + "\n" +
     "Город: " + city + "\n" +
-    "Что ищет: " + (val("f-model") || "не указано") + "\n" +
-    "Бюджет: " + val("f-budget") + "\n" +
-    "Срок: " + val("f-when");
+    "Что ищет: " + (payload.model || "не указано") + "\n" +
+    "Бюджет: " + payload.budget + "\n" +
+    "Срок: " + payload.when;
 
-  try {
-    const store = JSON.parse(localStorage.getItem("auto_rb_leads") || "[]");
-    store.push({ ts: new Date().toISOString(), text: text });
-    localStorage.setItem("auto_rb_leads", JSON.stringify(store));
-  } catch (err) {}
+  const btn = document.querySelector("#leadForm button[type=submit]");
+  const oldLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Отправляем…";
 
-  if (CONFIG.webhookUrl) {
-    fetch(CONFIG.webhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, contact, city, text })
-    }).catch(() => {});
+  // запасной путь: открыть бота, если сервер не ответил
+  function fallback() {
+    btn.disabled = false;
+    btn.textContent = oldLabel;
+    document.getElementById("successText").innerHTML =
+      "Сервер не ответил с первого раза — откроем Telegram: нажмите «Запустить» и ответьте " +
+      "на пять коротких вопросов. Если чат не открылся, нажмите «Скопировать заявку».";
+    document.getElementById("success").style.display = "block";
+    document.getElementById("leadForm").style.display = "none";
+    window.open("https://t.me/" + CONFIG.botUser + "?start=site", "_blank");
   }
 
-  document.getElementById("successText").textContent =
-    "Открываем Telegram: нажмите «Запустить» и ответьте на пять коротких вопросов — так заявка попадёт к нам без потерь. Если чат не открылся, нажмите «Скопировать заявку».";
-  document.getElementById("success").style.display = "block";
-  document.getElementById("leadForm").style.display = "none";
+  function copied() {
+    document.getElementById("copyBtn").onclick = function () {
+      navigator.clipboard.writeText(text).then(
+        () => { this.textContent = "Скопировано ✓"; },
+        () => { this.textContent = "Скопируйте вручную"; }
+      );
+    };
+  }
 
-  var link = CONFIG.botUser
-    ? "https://t.me/" + CONFIG.botUser + "?start=site"
-    : "https://t.me/" + CONFIG.tgUser + "?text=" + encodeURIComponent(text);
-  window.open(link, "_blank");
+  // бесплатный хостинг может «просыпаться» до минуты — ждём долго
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 75000);
 
-  document.getElementById("copyBtn").onclick = function () {
-    navigator.clipboard.writeText(text).then(
-      () => { this.textContent = "Скопировано ✓"; },
-      () => { this.textContent = "Скопируйте вручную"; }
-    );
-  };
+  fetch(CONFIG.leadUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal: ctrl.signal
+  })
+    .then(r => r.json())
+    .then(res => {
+      clearTimeout(timer);
+      if (!res || !res.ok) throw new Error("bad response");
+      btn.disabled = false;
+      btn.textContent = oldLabel;
+      document.getElementById("successText").innerHTML =
+        "Заявка <b>уже у нас</b>" + (res.id ? " · " + res.id : "") +
+        ". Свяжемся по указанному контакту в течение дня. Ничего больше заполнять не нужно.";
+      document.getElementById("success").style.display = "block";
+      document.getElementById("leadForm").style.display = "none";
+      copied();
+    })
+    .catch(() => { clearTimeout(timer); fallback(); });
 });
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6df03390d9cd285',t:'MTc5Nzk0MTMxMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6df03390d9cd285',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
